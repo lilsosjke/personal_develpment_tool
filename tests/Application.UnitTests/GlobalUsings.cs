@@ -1,0 +1,14 @@
+global using Xunit;
+global using Shouldly;
+global using NSubstitute;
+global using Application.Abstractions.Authentication;
+global using Application.Abstractions.Data;
+global using Application.Abstractions.AI;
+global using Application.Abstractions.Chatbot;
+global using Domain.Notes;
+global using Domain.Habits;
+global using Domain.Users;
+global using Domain.Assessments;
+global using SharedKernel;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
