@@ -1,0 +1,108 @@
+🧠 PROMPT: Personal Dev Tool (Habits Tracker Web App)
+
+Goal: Create a lightweight, simple, and clean personal development tool — a web app for tracking habits and goals. 
+It should be built using ASP.NET Core, C#, .NET 8, and follow Clean Architecture principles.
+
+---
+🧩 General Description
+Build a web app called Personal Dev Tool that helps users:
+- Track habits and personal goals
+- Log daily progress
+- Get insights and advice from a simple AI assistant
+
+The app must be minimal, comfortable to use, and well-structured with clear separation of layers.
+
+---
+🏗️ Tech Stack
+- Backend: ASP.NET Core Web API (.NET 8)
+- Frontend: ASP.NET Razor Pages or minimal Blazor
+- Database: EF Core with SQLite
+- Architecture: Clean Architecture (Core Domain, Application, Infrastructure, Presentation)
+- Tests: xUnit for unit testing
+- Dependency Injection: built-in .NET DI
+- Error Handling: global exception middleware
+- Version Control: Git
+
+---
+⚙️ Core Features
+1. User Management
+   - Register, Login, Logout (basic authentication)
+   - Store user data in the database
+2. Goals / Habits
+   - Add, Edit, Delete personal goals or habits
+   - Each goal includes: title, description, category, frequency, start date
+3. Progress Logging
+   - Log daily/weekly progress (boolean or percentage)
+   - View history and statistics
+4. Database
+   - Use EF Core migrations
+   - Repositories for goals, users, progress logs
+5. Error Handling
+   - Use middleware to catch and return structured API responses
+
+---
+🧪 Testing
+- Unit tests for business logic (goal creation, progress validation)
+- Mock repositories in tests
+
+---
+🌱 Addictive Features
+1. Self-Check
+   - User can self-evaluate mood, motivation, or energy level daily
+2. AI Module (Simple Chatbot)
+   - Collect user data (progress, self-checks)
+   - Send summary to AI model (mocked service for now)
+   - AI returns personalized advice or motivational message
+   - Example: “You’ve logged progress 4/7 days this week. Try setting smaller steps to improve consistency.”
+
+---
+💬 AI Integration (Phase 2)
+- Create a simple IAIService interface
+- Implement a mock SimpleAiService returning static responses
+- Later can integrate with OpenAI or local LLM API
+
+---
+🧰 Structure Example
+/src
+  /Application
+    - Interfaces/
+    - Services/
+    - DTOs/
+    - Commands/
+    - Queries/
+  /Domain
+    - Entities/
+    - ValueObjects/
+  /Infrastructure
+    - Persistence/
+    - Repositories/
+    - Ai/
+  /Web
+    - Controllers/
+    - Pages/
+    - Program.cs
+/tests
+  /Application.Tests
+
+---
+🪄 Style & UX
+- Minimal design (white background, rounded cards, light UI)
+- Simple navbar: Home | Goals | Progress | AI Assistant | Profile
+- Responsive and mobile-friendly
+
+---
+🎯 Deliverables
+- Working ASP.NET Core project
+- Database with migrations
+- Basic unit tests
+- Simple AI mock module
+- Clean architecture separation
+- README with setup instructions
+
+---
+🧾 Optional Extensions (Future)
+- JWT authentication
+- Statistics dashboard (charts)
+- Streaks & achievements
+- Email reminders
+- Real AI API integration

@@ -1,0 +1,344 @@
+@page
+@model Web.Api.Pages.Progress.HistoryModel
+@{
+    ViewData["Title"] = "Progress History";
+}
+
+<div class="container-wide">
+    <div class="card">
+        <div class="header-with-action">
+            <div>
+                <h2>Progress History</h2>
+                @if (Model.Goal != null)
+                {
+                    <p>Viewing progress for: <strong>@Model.Goal.Title</strong></p>
+                }
+                else
+                {
+                    <p>View your progress logs for a specific goal.</p>
+                }
+            </div>
+            @if (Model.Goal != null)
+            {
+                <a href="/Progress/Log?goalId=@Model.Goal.Id" class="btn btn-primary">Log New Progress</a>
+            }
+        </div>
+
+        <form method="get" class="filter-form">
+            <input type="hidden" name="goalId" value="@Model.GoalId" />
+            
+            <div class="filter-group">
+                <div class="form-group-inline">
+                    <label asp-for="StartDate">From:</label>
+                    <input asp-for="StartDate" class="form-control-inline" type="date" />
+                </div>
+                
+                <div class="form-group-inline">
+                    <label asp-for="EndDate">To:</label>
+                    <input asp-for="EndDate" class="form-control-inline" type="date" />
+                </div>
+                
+                <button type="submit" class="btn btn-secondary">Filter</button>
+                
+                @if (Model.StartDate.HasValue || Model.EndDate.HasValue)
+                {
+                    <a href="/Progress/History?goalId=@Model.GoalId" class="btn btn-link">Clear Filters</a>
+                }
+            </div>
+        </form>
+
+        @if (Model.Goal == null)
+        {
+            <div class="empty-state">
+                <p>Please select a goal to view its progress history.</p>
+                <a href="/Goals" class="btn btn-primary">View My Goals</a>
+            </div>
+        }
+        else if (!Model.ProgressLogs.Any())
+        {
+            <div class="empty-state">
+                <p>No progress logs found for this goal.</p>
+                <a href="/Progress/Log?goalId=@Model.Goal.Id" class="btn btn-primary">Log Your First Progress</a>
+            </div>
+        }
+        else
+        {
+            <div class="progress-list">
+                @foreach (var log in Model.ProgressLogs)
+                {
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <div class="progress-date">
+                                <span class="date-label">@log.LogDate.ToString("MMM dd, yyyy")</span>
+                                <span class="day-label">@log.LogDate.ToString("dddd")</span>
+                            </div>
+                            <div class="progress-value">
+                                @log.ProgressValue
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(log.Notes))
+                        {
+                            <div class="progress-notes">
+                                <strong>Notes:</strong> @log.Notes
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <div class="stat-value">@Model.ProgressLogs.Count</div>
+                    <div class="stat-label">Total Logs</div>
+                </div>
+                @if (Model.StartDate.HasValue || Model.EndDate.HasValue)
+                {
+                    <div class="stat-card">
+                        <div class="stat-value">
+                            @if (Model.StartDate.HasValue && Model.EndDate.HasValue)
+                            {
+                                @((Model.EndDate.Value - Model.StartDate.Value).Days + 1)
+                            }
+                            else if (Model.StartDate.HasValue)
+                            {
+                                @((DateTime.Today - Model.StartDate.Value).Days + 1)
+                            }
+                            else if (Model.EndDate.HasValue)
+                            {
+                                @((DateTime.Today - Model.EndDate.Value).Days + 1)
+                            }
+                        </div>
+                        <div class="stat-label">Days in Range</div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.Goal != null)
+        {
+            <div class="back-link">
+                <a href="/Goals/Details?id=@Model.Goal.Id" class="btn btn-link">← Back to Goal Details</a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .container-wide {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .header-with-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+
+    .header-with-action h2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-form {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .form-group-inline {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-group-inline label {
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .form-control-inline {
+        padding: 0.5rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+
+    .btn-link {
+        background: none;
+        color: #4CAF50;
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .btn-link:hover {
+        text-decoration: underline;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #666;
+    }
+
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    .progress-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .progress-item {
+        padding: 1.25rem;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        background: #fafafa;
+        transition: box-shadow 0.2s;
+    }
+
+    .progress-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .progress-date {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .date-label {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .day-label {
+        font-size: 0.875rem;
+        color: #666;
+    }
+
+    .progress-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #4CAF50;
+        padding: 0.5rem 1rem;
+        background: white;
+        border-radius: 4px;
+    }
+
+    .progress-notes {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e0e0e0;
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    .progress-notes strong {
+        color: #333;
+    }
+
+    .summary-stats {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+
+    .stat-card {
+        flex: 1;
+        text-align: center;
+        padding: 1rem;
+        background: white;
+        border-radius: 6px;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #4CAF50;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .back-link {
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    @@media (max-width: 768px) {
+        .container-wide {
+            padding: 1rem;
+        }
+
+        .header-with-action {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .filter-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-group-inline {
+            width: 100%;
+        }
+
+        .progress-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .summary-stats {
+            flex-direction: column;
+        }
+    }
+</style>

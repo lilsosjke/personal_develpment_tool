@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Personal Dev Tool</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a class="navbar-brand" asp-page="/Index">Personal Dev Tool</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <ul class="navbar-nav">
+                    <li><a class="nav-link" asp-page="/Index">Home</a></li>
+                    <li><a class="nav-link" asp-page="/Goals/Index">Goals</a></li>
+                    <li><a class="nav-link" asp-page="/Progress/Log">Progress</a></li>
+                    <li><a class="nav-link" asp-page="/SelfCheck/History">Self-Check</a></li>
+                    <li><a class="nav-link" asp-page="/AiAssistant/Index">AI Assistant</a></li>
+                    <li class="nav-item-user">
+                        <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark theme">
+                            <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+                        </button>
+                        <span class="user-email">@User.Identity.Name</span>
+                        <form method="post" asp-page="/Account/Logout" class="logout-form">
+                            <button type="submit" class="btn-logout">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            }
+            else
+            {
+                <ul class="navbar-nav">
+                    <li><a class="nav-link" asp-page="/Account/Login">Login</a></li>
+                    <li><a class="nav-link" asp-page="/Account/Register">Register</a></li>
+                    <li>
+                        <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark theme">
+                            <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+                        </button>
+                    </li>
+                </ul>
+            }
+        </div>
+    </nav>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; @DateTime.Now.Year - Personal Dev Tool</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle Script
+        (function () {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const html = document.documentElement;
+            const body = document.body;
+
+            // Load theme preference from localStorage
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                body.classList.add('dark-theme');
+                themeIcon.textContent = '☀️';
+            }
+
+            // Toggle theme on button click
+            themeToggle.addEventListener('click', function () {
+                const isDarkTheme = body.classList.toggle('dark-theme');
+                themeIcon.textContent = isDarkTheme ? '☀️' : '🌙';
+                localStorage.setItem('theme', isDarkTheme ? 'dark' : 'light');
+            });
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

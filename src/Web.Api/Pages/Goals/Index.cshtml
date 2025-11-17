@@ -1,0 +1,261 @@
+@page
+@model Web.Api.Pages.Goals.IndexModel
+@{
+    ViewData["Title"] = "My Goals";
+}
+
+<div class="container-wide">
+    <div class="card">
+        <div class="header-with-action">
+            <div>
+                <h2>My Goals</h2>
+                <p>Track and manage your personal development goals.</p>
+            </div>
+            <a href="/Goals/Create" class="btn btn-primary">Create New Goal</a>
+        </div>
+
+        <form method="get" class="filter-form">
+            <div class="form-group-inline">
+                <label asp-for="StatusFilter"></label>
+                <select asp-for="StatusFilter" class="form-control-inline" onchange="this.form.submit()">
+                    <option value="">All Goals</option>
+                    <option value="active">Active Only</option>
+                    <option value="inactive">Inactive Only</option>
+                </select>
+            </div>
+        </form>
+
+        @if (!Model.Goals.Any())
+        {
+            <div class="empty-state">
+                <p>No goals found. Start by creating your first goal!</p>
+                <a href="/Goals/Create" class="btn btn-primary">Create Your First Goal</a>
+            </div>
+        }
+        else
+        {
+            <div class="goals-list">
+                @foreach (var goal in Model.Goals)
+                {
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <h3>
+                                <a href="/Goals/Details?id=@goal.Id">@goal.Title</a>
+                            </h3>
+                            <span class="badge @(goal.IsActive ? "badge-active" : "badge-inactive")">
+                                @(goal.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                        <p class="goal-description">@goal.Description</p>
+                        <div class="goal-meta">
+                            <span class="meta-item">
+                                <strong>Category:</strong> @goal.Category
+                            </span>
+                            <span class="meta-item">
+                                <strong>Frequency:</strong> @goal.Frequency
+                            </span>
+                            <span class="meta-item">
+                                <strong>Started:</strong> @goal.StartDate.ToString("MMM dd, yyyy")
+                            </span>
+                        </div>
+                        <div class="goal-stats">
+                            <span class="stat-item">
+                                <strong>@goal.TotalLogs</strong> logs
+                            </span>
+                            <span class="stat-item">
+                                <strong>@goal.CompletedLogs</strong> completed
+                            </span>
+                            @if (goal.TotalLogs > 0)
+                            {
+                                var completionRate = (double)goal.CompletedLogs / goal.TotalLogs * 100;
+                                <span class="stat-item">
+                                    <strong>@completionRate.ToString("F0")%</strong> completion rate
+                                </span>
+                            }
+                        </div>
+                        <div class="goal-actions">
+                            <a href="/Goals/Details?id=@goal.Id" class="btn btn-secondary">View Details</a>
+                            <a href="/Goals/Edit?id=@goal.Id" class="btn btn-secondary">Edit</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .container-wide {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .header-with-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-form {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .form-group-inline {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .form-group-inline label {
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+
+    .form-control-inline {
+        width: auto;
+        padding: 0.5rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #666;
+    }
+
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    .goals-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .goal-item {
+        padding: 1.5rem;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        background: #fafafa;
+        transition: box-shadow 0.2s;
+    }
+
+    .goal-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .goal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .goal-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .goal-header h3 a {
+        color: #333;
+        text-decoration: none;
+    }
+
+    .goal-header h3 a:hover {
+        color: #4CAF50;
+    }
+
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .badge-active {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .badge-inactive {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .goal-description {
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .goal-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .meta-item strong {
+        color: #333;
+    }
+
+    .goal-stats {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        background: white;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    .stat-item strong {
+        color: #4CAF50;
+    }
+
+    .goal-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        transition: background-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    @@media (max-width: 768px) {
+        .container-wide {
+            padding: 1rem;
+        }
+
+        .header-with-action {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .goal-meta,
+        .goal-stats,
+        .goal-actions {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    }
+</style>

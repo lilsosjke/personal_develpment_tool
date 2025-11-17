@@ -1,0 +1,100 @@
+@page
+@model Web.Api.Pages.Goals.CreateModel
+@{
+    ViewData["Title"] = "Create Goal";
+}
+
+<div class="container">
+    <div class="card">
+        <h2>Create New Goal</h2>
+        <p>Define a new goal to track your personal development.</p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Input.Title"></label>
+                <input asp-for="Input.Title" class="form-control" autofocus />
+                <span asp-validation-for="Input.Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Description"></label>
+                <textarea asp-for="Input.Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Input.Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Category"></label>
+                <select asp-for="Input.Category" class="form-control">
+                    <option value="">-- Select Category --</option>
+                    <option value="0">Health</option>
+                    <option value="1">Fitness</option>
+                    <option value="2">Learning</option>
+                    <option value="3">Career</option>
+                    <option value="4">Finance</option>
+                    <option value="5">Relationships</option>
+                    <option value="6">Hobbies</option>
+                    <option value="7">Other</option>
+                </select>
+                <span asp-validation-for="Input.Category" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Frequency"></label>
+                <select asp-for="Input.Frequency" class="form-control">
+                    <option value="">-- Select Frequency --</option>
+                    <option value="0">Daily</option>
+                    <option value="1">Weekly</option>
+                    <option value="2">Monthly</option>
+                    <option value="3">Custom</option>
+                </select>
+                <span asp-validation-for="Input.Frequency" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.StartDate"></label>
+                <input asp-for="Input.StartDate" class="form-control" type="date" />
+                <span asp-validation-for="Input.StartDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create Goal</button>
+                <a href="/Goals" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        transition: background-color 0.2s;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

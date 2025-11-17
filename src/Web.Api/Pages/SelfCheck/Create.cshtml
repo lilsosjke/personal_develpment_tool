@@ -1,0 +1,215 @@
+@page
+@model Web.Api.Pages.SelfCheck.CreateModel
+@{
+    ViewData["Title"] = "Daily Self-Check";
+}
+
+<div class="container">
+    <div class="card">
+        <h2>Daily Self-Check</h2>
+        <p>Record your mood, motivation, and energy levels for today.</p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Input.CheckDate"></label>
+                <input asp-for="Input.CheckDate" class="form-control" type="date" />
+                <span asp-validation-for="Input.CheckDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Mood">Mood Level</label>
+                <div class="level-selector">
+                    <select asp-for="Input.Mood" class="form-control level-select">
+                        <option value="">-- Select Mood --</option>
+                        <option value="1">😢 Very Low</option>
+                        <option value="2">😕 Low</option>
+                        <option value="3">😐 Neutral</option>
+                        <option value="4">😊 Good</option>
+                        <option value="5">😄 Excellent</option>
+                    </select>
+                </div>
+                <span asp-validation-for="Input.Mood" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Motivation">Motivation Level</label>
+                <div class="level-selector">
+                    <select asp-for="Input.Motivation" class="form-control level-select">
+                        <option value="">-- Select Motivation --</option>
+                        <option value="1">⬇️ Very Low</option>
+                        <option value="2">↘️ Low</option>
+                        <option value="3">➡️ Neutral</option>
+                        <option value="4">↗️ High</option>
+                        <option value="5">⬆️ Very High</option>
+                    </select>
+                </div>
+                <span asp-validation-for="Input.Motivation" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Energy">Energy Level</label>
+                <div class="level-selector">
+                    <select asp-for="Input.Energy" class="form-control level-select">
+                        <option value="">-- Select Energy --</option>
+                        <option value="1">🔋 Very Low</option>
+                        <option value="2">🔋🔋 Low</option>
+                        <option value="3">🔋🔋🔋 Neutral</option>
+                        <option value="4">🔋🔋🔋🔋 High</option>
+                        <option value="5">⚡ Very High</option>
+                    </select>
+                </div>
+                <span asp-validation-for="Input.Energy" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Notes">Notes (Optional)</label>
+                <textarea asp-for="Input.Notes" class="form-control" rows="4" placeholder="How are you feeling today? Any thoughts or reflections..."></textarea>
+                <span asp-validation-for="Input.Notes" class="text-danger"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Self-Check</button>
+                <a href="/SelfCheck/History" class="btn btn-secondary">View History</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .level-selector {
+        margin-bottom: 0.5rem;
+    }
+
+    .level-select {
+        font-size: 1.1rem;
+        padding: 0.75rem;
+        cursor: pointer;
+    }
+
+    .level-select option {
+        padding: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #45a049;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .card {
+        background: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+
+    .card > p {
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .container {
+            padding: 1rem;
+        }
+
+        .card {
+            padding: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

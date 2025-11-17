@@ -1,0 +1,172 @@
+@page
+@model Web.Api.Pages.Progress.LogModel
+@{
+    ViewData["Title"] = "Log Progress";
+}
+
+<div class="container">
+    <div class="card">
+        <h2>Log Progress</h2>
+        <p>Record your progress for a goal.</p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Input.GoalId"></label>
+                <select asp-for="Input.GoalId" class="form-control" id="goalSelect">
+                    <option value="">-- Select Goal --</option>
+                    @foreach (var goal in Model.Goals)
+                    {
+                        <option value="@goal.Id">@goal.Title (@goal.Category - @goal.Frequency)</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.GoalId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.LogDate"></label>
+                <input asp-for="Input.LogDate" class="form-control" type="date" />
+                <span asp-validation-for="Input.LogDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Progress Type</label>
+                <div class="progress-type-selector">
+                    <label class="radio-option">
+                        <input type="radio" name="progressType" value="boolean" checked onchange="toggleProgressType()" />
+                        <span>Completed / Not Completed</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="progressType" value="percentage" onchange="toggleProgressType()" />
+                        <span>Percentage</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group" id="booleanProgress">
+                <div class="form-check">
+                    <input asp-for="Input.IsCompleted" class="form-check-input" type="checkbox" />
+                    <label asp-for="Input.IsCompleted">Mark as completed</label>
+                </div>
+                <span asp-validation-for="Input.IsCompleted" class="text-danger"></span>
+            </div>
+
+            <div class="form-group" id="percentageProgress" style="display: none;">
+                <label asp-for="Input.PercentageCompleted"></label>
+                <div class="percentage-input-group">
+                    <input asp-for="Input.PercentageCompleted" class="form-control" type="number" min="0" max="100" />
+                    <span class="percentage-symbol">%</span>
+                </div>
+                <span asp-validation-for="Input.PercentageCompleted" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Notes"></label>
+                <textarea asp-for="Input.Notes" class="form-control" rows="3" placeholder="Optional notes about your progress..."></textarea>
+                <span asp-validation-for="Input.Notes" class="text-danger"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Log Progress</button>
+                <a href="/Goals" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .progress-type-selector {
+        display: flex;
+        gap: 1.5rem;
+        padding: 0.5rem 0;
+    }
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    .radio-option input[type="radio"] {
+        cursor: pointer;
+    }
+
+    .radio-option span {
+        font-weight: normal;
+    }
+
+    .percentage-input-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .percentage-input-group .form-control {
+        flex: 1;
+        max-width: 150px;
+    }
+
+    .percentage-symbol {
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #666;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        transition: background-color 0.2s;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+</style>
+
+<script>
+    function toggleProgressType() {
+        const progressType = document.querySelector('input[name="progressType"]:checked').value;
+        const booleanProgress = document.getElementById('booleanProgress');
+        const percentageProgress = document.getElementById('percentageProgress');
+        
+        if (progressType === 'boolean') {
+            booleanProgress.style.display = 'block';
+            percentageProgress.style.display = 'none';
+            // Clear percentage value
+            document.querySelector('input[name="Input.PercentageCompleted"]').value = '';
+        } else {
+            booleanProgress.style.display = 'none';
+            percentageProgress.style.display = 'block';
+            // Uncheck boolean
+            document.querySelector('input[name="Input.IsCompleted"]').checked = false;
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleProgressType();
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

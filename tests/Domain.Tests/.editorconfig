@@ -1,0 +1,8 @@
+root = false
+
+[*.cs]
+# Allow var in tests
+dotnet_diagnostic.IDE0008.severity = none
+
+# Allow DateTime without DateTimeKind in tests
+dotnet_diagnostic.S6562.severity = none

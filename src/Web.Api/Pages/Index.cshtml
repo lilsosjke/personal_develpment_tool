@@ -1,0 +1,341 @@
+@page
+@model Web.Api.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+
+    .dashboard-header p {
+        color: #666;
+        font-size: 1rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .stat-card h3 {
+        font-size: 2rem;
+        color: #4CAF50;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card p {
+        color: #666;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-card h2 {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+        color: #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dashboard-card h2 a {
+        font-size: 0.875rem;
+        color: #4CAF50;
+        text-decoration: none;
+    }
+
+    .dashboard-card h2 a:hover {
+        text-decoration: underline;
+    }
+
+    .goal-item, .progress-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .goal-item:last-child, .progress-item:last-child {
+        border-bottom: none;
+    }
+
+    .goal-item h3 {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: #333;
+    }
+
+    .goal-item p, .progress-item p {
+        font-size: 0.875rem;
+        color: #666;
+        margin: 0;
+    }
+
+    .goal-meta {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.25rem;
+    }
+
+    .goal-meta span {
+        font-size: 0.75rem;
+        color: #999;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #999;
+    }
+
+    .empty-state p {
+        margin-bottom: 1rem;
+    }
+
+    .self-check-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .self-check-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f9f9f9;
+        border-radius: 4px;
+    }
+
+    .self-check-item h4 {
+        font-size: 0.875rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+
+    .self-check-item p {
+        font-size: 1.25rem;
+        color: #333;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-btn {
+        display: block;
+        padding: 1rem;
+        background: #4CAF50;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    .action-btn:hover {
+        background: #45a049;
+    }
+
+    @@media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .self-check-info {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Welcome back, @User.Identity.Name!</h1>
+            <p>Here's your personal development overview</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>@Model.TotalActiveGoals</h3>
+                <p>Active Goals</p>
+            </div>
+            <div class="stat-card">
+                <h3>@Model.TotalCompletedToday</h3>
+                <p>Completed Today</p>
+            </div>
+            <div class="stat-card">
+                <h3>@Model.RecentProgressLogs.Count</h3>
+                <p>Recent Logs</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h2>
+                    Active Goals
+                    <a href="/Goals">View All</a>
+                </h2>
+                @if (Model.ActiveGoals.Any())
+                {
+                    @foreach (var goal in Model.ActiveGoals)
+                    {
+                        <div class="goal-item">
+                            <h3>@goal.Title</h3>
+                            <p>@goal.Description</p>
+                            <div class="goal-meta">
+                                <span>@goal.Category</span>
+                                <span>@goal.Frequency</span>
+                                <span>@goal.CompletedLogs / @goal.TotalLogs logs</span>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <p>No active goals yet</p>
+                        <a href="/Goals/Create" class="btn btn-primary">Create Your First Goal</a>
+                    </div>
+                }
+            </div>
+
+            <div class="dashboard-card">
+                <h2>
+                    Recent Progress
+                    <a href="/Progress/History">View All</a>
+                </h2>
+                @if (Model.RecentProgressLogs.Any())
+                {
+                    @foreach (var log in Model.RecentProgressLogs)
+                    {
+                        var goal = Model.ActiveGoals.FirstOrDefault(g => g.Id == log.GoalId);
+                        <div class="progress-item">
+                            <h3>@(goal?.Title ?? "Goal")</h3>
+                            <p>@log.LogDate.ToString("MMM dd, yyyy") - @log.ProgressValue</p>
+                            @if (!string.IsNullOrEmpty(log.Notes))
+                            {
+                                <p style="font-style: italic; margin-top: 0.25rem;">@log.Notes</p>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <p>No progress logged yet</p>
+                        <a href="/Progress/Log" class="btn btn-primary">Log Progress</a>
+                    </div>
+                }
+            </div>
+
+            <div class="dashboard-card">
+                <h2>
+                    Latest Self-Check
+                    <a href="/SelfCheck/History">View History</a>
+                </h2>
+                @if (Model.LatestSelfCheck != null)
+                {
+                    <p style="color: #666; margin-bottom: 1rem;">@Model.LatestSelfCheck.CheckDate.ToString("MMMM dd, yyyy")</p>
+                    <div class="self-check-info">
+                        <div class="self-check-item">
+                            <h4>Mood</h4>
+                            <p>@Model.LatestSelfCheck.Mood</p>
+                        </div>
+                        <div class="self-check-item">
+                            <h4>Motivation</h4>
+                            <p>@Model.LatestSelfCheck.Motivation</p>
+                        </div>
+                        <div class="self-check-item">
+                            <h4>Energy</h4>
+                            <p>@Model.LatestSelfCheck.Energy</p>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.LatestSelfCheck.Notes))
+                    {
+                        <p style="margin-top: 1rem; color: #666; font-style: italic;">@Model.LatestSelfCheck.Notes</p>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <p>No self-check recorded yet</p>
+                        <a href="/SelfCheck/Create" class="btn btn-primary">Create Self-Check</a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="/Goals/Create" class="action-btn">Create Goal</a>
+                <a href="/Progress/Log" class="action-btn">Log Progress</a>
+                <a href="/SelfCheck/Create" class="action-btn">Daily Check-In</a>
+                <a href="/AiAssistant" class="action-btn">Get AI Advice</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container">
+        <div class="card">
+            <h2>Welcome to Personal Dev Tool</h2>
+            <p>Track your personal habits and goals with AI-powered insights.</p>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <a href="/Account/Login" class="btn btn-primary">Login</a>
+                <a href="/Account/Register" class="btn" style="background-color: #f0f0f0; color: #333;">Register</a>
+            </div>
+        </div>
+    </div>
+}

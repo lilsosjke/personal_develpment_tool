@@ -1,0 +1,358 @@
+@page
+@model Web.Api.Pages.AiAssistant.IndexModel
+@{
+  ViewData["Title"] = "AI Assistant";
+}
+
+<div class="container-wide">
+    <div class="card">
+        <div class="header-with-action">
+            <div>
+                <h2>AI Assistant</h2>
+                <p>Get personalized advice based on your progress and self-check data.</p>
+            </div>
+            <form method="get">
+                <button type="submit" class="btn btn-primary">Refresh Advice</button>
+            </form>
+        </div>
+
+    @if (!string.IsNullOrEmpty(ViewData.ModelState.Values.FirstOrDefault()?.Errors.FirstOrDefault()?.ErrorMessage))
+    {
+                <div class="alert alert-error">
+        @ViewData.ModelState.Values.FirstOrDefault()?.Errors.FirstOrDefault()?.ErrorMessage
+                </div>
+    }
+
+    @if (Model.IsLoading)
+    {
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Generating personalized advice...</p>
+                </div>
+    }
+    else if (!string.IsNullOrEmpty(Model.Advice))
+    {
+                <div class="advice-container">
+                    <div class="advice-header">
+                        <div class="advice-icon">🤖</div>
+                        <div class="advice-meta">
+                            <h3>Your Personalized Advice</h3>
+                            <span class="timestamp">Generated on @Model.GeneratedAt.ToLocalTime().ToString("MMM dd, yyyy 'at' h:mm tt")</span>
+                        </div>
+                    </div>
+
+                    <div class="advice-content">
+          @foreach (var paragraph in Model.Advice.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+          {
+                              <p>@paragraph</p>
+          }
+                    </div>
+
+        @if (Model.KeyInsights.Any())
+        {
+                          <div class="insights-section">
+                              <h4>Key Insights</h4>
+                              <ul class="insights-list">
+              @foreach (var insight in Model.KeyInsights)
+              {
+                                        <li>
+                                            <span class="insight-bullet">💡</span>
+                                            <span>@insight</span>
+                                        </li>
+              }
+                              </ul>
+                          </div>
+        }
+                </div>
+
+                <div class="action-links">
+                    <a href="/Goals" class="btn btn-secondary">View Goals</a>
+                    <a href="/Progress/Log" class="btn btn-secondary">Log Progress</a>
+                    <a href="/SelfCheck/Create" class="btn btn-secondary">Record Self-Check</a>
+                </div>
+    }
+    else
+    {
+                <div class="empty-state">
+                    <div class="empty-icon">🤖</div>
+                    <p>No advice available yet.</p>
+                    <p class="empty-hint">Start by logging some progress and recording self-checks to get personalized insights.</p>
+                    <div class="empty-actions">
+                        <a href="/Goals/Create" class="btn btn-primary">Create a Goal</a>
+                        <a href="/SelfCheck/Create" class="btn btn-secondary">Record Self-Check</a>
+                    </div>
+                </div>
+    }
+    </div>
+</div>
+
+<style>
+    .container-wide {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .card {
+        background: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+
+    .card > p {
+        color: #666;
+        margin-bottom: 0;
+    }
+
+    .header-with-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 4px;
+        margin-bottom: 1.5rem;
+    }
+
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #45a049;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #4CAF50;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-state p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .advice-container {
+        margin-bottom: 2rem;
+    }
+
+    .advice-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #4CAF50;
+    }
+
+    .advice-icon {
+        font-size: 3rem;
+        line-height: 1;
+    }
+
+    .advice-meta h3 {
+        margin: 0 0 0.25rem 0;
+        color: #333;
+        font-size: 1.5rem;
+    }
+
+    .timestamp {
+        color: #666;
+        font-size: 0.875rem;
+    }
+
+    .advice-content {
+        background: #f9f9f9;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .advice-content p {
+        margin: 0 0 1rem 0;
+        color: #333;
+        font-size: 1.05rem;
+    }
+
+    .advice-content p:last-child {
+        margin-bottom: 0;
+    }
+
+    .insights-section {
+        background: #e8f5e9;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid #4CAF50;
+    }
+
+    .insights-section h4 {
+        margin: 0 0 1rem 0;
+        color: #2e7d32;
+        font-size: 1.2rem;
+    }
+
+    .insights-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .insights-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        color: #333;
+        font-size: 1rem;
+    }
+
+    .insights-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .insight-bullet {
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding-top: 1.5rem;
+        border-top: 1px solid #eee;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-hint {
+        font-size: 0.95rem;
+        color: #999;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    @@media (max-width: 768px) {
+        .container-wide {
+            padding: 1rem;
+        }
+
+        .card {
+            padding: 1.5rem;
+        }
+
+        .header-with-action {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .header-with-action form {
+            width: 100%;
+        }
+
+        .header-with-action .btn {
+            width: 100%;
+        }
+
+        .advice-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .advice-icon {
+            font-size: 2.5rem;
+        }
+
+        .action-links {
+            flex-direction: column;
+        }
+
+        .action-links .btn {
+            width: 100%;
+        }
+
+        .empty-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .empty-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
